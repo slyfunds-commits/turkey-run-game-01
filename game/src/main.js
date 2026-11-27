@@ -50,7 +50,9 @@ function playEvents() {
 
 function frame(dt) {
   if (world.screen === 'title') {
-    if (input.wasPressed('Enter') || input.mouse.clicked) {
+    // ?auto=1 starts the run by itself — the playtest driver has no hands to
+    // press Enter, and without this the autopilot waits on the title forever.
+    if (auto || input.wasPressed('Enter') || input.mouse.clicked) {
       audio.ensure();
       audio.click();
       startRun(world);
