@@ -73,12 +73,23 @@ function drawGround(ctx, world) {
     ctx.fillRect(0, HUD_H + 6, W, 8);
     for (let x = 20; x < W; x += 90) ctx.fillRect(x, HUD_H - 2, 10, 26);
   } else if (g === 'barn') {
+    // Vertical floorboards with alternating tones and seams — the flat
+    // horizontal stripes read as muddy banding at a glance, so the barn floor
+    // is planks now, with a few straw wisps for texture.
     ctx.fillStyle = '#6e4a26';
     ctx.fillRect(0, HUD_H, W, H - HUD_H);
-    ctx.fillStyle = '#7d5730';
-    for (let y = HUD_H; y < H; y += 46) ctx.fillRect(0, y, W, 22);
-    ctx.fillStyle = '#5a3a1c';
-    for (let y = HUD_H + 22; y < H; y += 46) ctx.fillRect(0, y, W, 3);
+    for (let x = 0; x < W; x += 64) {
+      ctx.fillStyle = ((x / 64) % 2 === 0) ? '#7d5730' : '#68431f';
+      ctx.fillRect(x, HUD_H, 64, H - HUD_H);
+      ctx.fillStyle = '#54371a';
+      ctx.fillRect(x, HUD_H, 3, H - HUD_H);
+    }
+    ctx.fillStyle = '#e8c25a';
+    for (let i = 0; i < 24; i += 1) {
+      const x = (i * 211) % W;
+      const y = HUD_H + 40 + ((i * 137) % (H - HUD_H - 80));
+      ctx.fillRect(x, y, 14, 3);
+    }
     // Hay piled in the corners.
     ctx.fillStyle = '#e8c25a';
     for (const [cx, cy] of [[70, H - 70], [W - 70, H - 70], [70, HUD_H + 70]]) {
@@ -538,32 +549,36 @@ function drawTitle(ctx, world) {
   const fake = { turkey: { x: 0, y: 0, face: 0, moving: false, invulnT: 0, hidden: false, heat: 0, flapT: 0 }, time: world.titleT };
   drawTurkey(ctx, fake);
   ctx.restore();
-  // The title needs to survive the shrink to 768x480: a dark band behind the words.
+  // The title needs to survive the shrink to 768x480: a dark band behind the
+  // words. Everything is centred on W/2 — the earlier W/2+120 centre pushed
+  // the title past its band and the legend off the right edge of the canvas.
   ctx.fillStyle = 'rgba(46, 28, 14, 0.45)';
-  rr(ctx, W / 2 - 330, 150, 700, 160, 14);
+  rr(ctx, W / 2 - 380, 150, 760, 160, 14);
   ctx.fill();
-  text(ctx, 'GOBBLE & GONE', W / 2 + 120, 210, 92, '#ffe9b0', 800);
-  text(ctx, 'THE GREAT TURKEY ESCAPE', W / 2 + 120, 280, 34, '#f2b705', 800);
+  text(ctx, 'GOBBLE & GONE', W / 2, 210, 84, '#ffe9b0', 800);
+  text(ctx, 'THE GREAT TURKEY ESCAPE', W / 2, 280, 34, '#f2b705', 800);
   // Counts pitch — the game's whole promise in one line.
   ctx.fillStyle = 'rgba(242, 183, 5, 0.16)';
-  rr(ctx, W / 2 - 60, 320, 640, 52, 12);
+  rr(ctx, W / 2 - 320, 320, 640, 52, 12);
   ctx.fill();
   ctx.strokeStyle = '#f2b705';
   ctx.lineWidth = 2;
-  rr(ctx, W / 2 - 60, 320, 640, 52, 12);
+  rr(ctx, W / 2 - 320, 320, 640, 52, 12);
   ctx.stroke();
-  text(ctx, COUNTS_PITCH, W / 2 + 260, 347, 24, '#ffe9b0', 800);
-  // Dangers legend: each danger named, with its one-line AI.
+  text(ctx, COUNTS_PITCH, W / 2, 347, 24, '#ffe9b0', 800);
+  // Dangers legend: each danger named, with its one-line AI. Names left at
+  // x=400 (clear of the big turkey at x=300), lines at x=640 — the longest
+  // line ends near x=980, well inside the canvas.
   let y = 420;
   for (const danger of DANGERS_LEGEND) {
-    text(ctx, danger.name, W / 2 + 120, y, 24, '#ffffff', 800, 'left');
-    text(ctx, '— ' + danger.line, W / 2 + 120 + 230, y, 20, '#ffe9b0', 400, 'left');
+    text(ctx, danger.name, 400, y, 24, '#ffffff', 800, 'left');
+    text(ctx, '— ' + danger.line, 640, y, 20, '#ffe9b0', 400, 'left');
     y += 44;
   }
-  text(ctx, 'PRESS ENTER OR CLICK TO PLAY', W / 2 + 120, 610, 26, '#ffffff', 800);
-  text(ctx, 'WASD / ARROWS move  ·  SPACE dash  ·  hide in hay, bushes, crates', W / 2 + 120, 652, 19, '#ffe9b0', 400);
-  text(ctx, 'Dodge the farmer. Dodge the oven. Dodge the knife. Reach the gate.', W / 2 + 120, 686, 19, '#ffe9b0', 400);
-  if (world.best > 0) text(ctx, `BEST SCORE ${world.best}`, W / 2 + 120, 730, 20, '#f2b705', 800);
+  text(ctx, 'PRESS ENTER OR CLICK TO PLAY', W / 2, 610, 26, '#ffffff', 800);
+  text(ctx, 'WASD / ARROWS move  ·  SPACE dash  ·  hide in hay, bushes, crates', W / 2, 652, 19, '#ffe9b0', 400);
+  text(ctx, 'Dodge the farmer. Dodge the oven. Dodge the knife. Reach the gate.', W / 2, 686, 19, '#ffe9b0', 400);
+  if (world.best > 0) text(ctx, `BEST SCORE ${world.best}`, W / 2, 730, 20, '#f2b705', 800);
 }
 
 function drawOver(ctx, world) {
