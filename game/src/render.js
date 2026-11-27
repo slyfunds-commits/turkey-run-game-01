@@ -542,9 +542,10 @@ function drawTitle(ctx, world) {
   drawGround(ctx, world);
   ctx.fillStyle = 'rgba(46, 28, 14, 0.55)';
   ctx.fillRect(0, HUD_H, W, H - HUD_H);
-  // Big turkey, centre-left, drawn large enough to read at a glance.
+  // Big turkey, centre-left, drawn large enough to read at a glance. It sits
+  // at x=260 so its beak stays clear of the legend names, which start at x=400.
   ctx.save();
-  ctx.translate(300, 430);
+  ctx.translate(260, 460);
   ctx.scale(2.6, 2.6);
   const fake = { turkey: { x: 0, y: 0, face: 0, moving: false, invulnT: 0, hidden: false, heat: 0, flapT: 0 }, time: world.titleT };
   drawTurkey(ctx, fake);
